@@ -1,0 +1,21 @@
+name: release
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/release.yml]
+permissions:
+  contents: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - run: |
+          gh release download v4.1 -p "part-0*"
+          cat part-0[0-9] > mushaf.apk
+          echo "31398636060d577c38cd4169f927b1230b04a138d624655b807dc94b024c02eb  mushaf.apk" | sha256sum -c
+          gh release upload v4.1 mushaf.apk
+          for i in 0 1 2 3 4 5 6 7 8 9; do gh release delete-asset v4.1 part-0$i -y; done
+          gh release edit v4.1 --draft=false --latest
