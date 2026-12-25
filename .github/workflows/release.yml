@@ -1,4 +1,4 @@
-# Builds the v4.2 APK from the published v4.1 one and v4.2.delta, checks its hash, then publishes it.
+# Builds the v4.3 APK from the published v4.2 one and v4.3.delta, checks its hash, then publishes it.
 name: release
 on:
   push:
@@ -15,21 +15,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: |
-          gh release download v4.1 -p mushaf.apk -O old.apk
-          echo "31398636060d577c38cd4169f927b1230b04a138d624655b807dc94b024c02eb  old.apk" | sha256sum -c
+          gh release download v4.2 -p mushaf.apk -O old.apk
+          echo "a8ecb45cade6eceb62df7199749b112cbf48d21fefb0b6ffc4e3ab703a14b161  old.apk" | sha256sum -c
           cat > join.js <<'JS'
           const fs = require('fs'), a = fs.readFileSync('old.apk')
-          const z = Buffer.from(fs.readFileSync('.github/workflows/v4.2.delta', 'utf8'), 'base64')
+          const z = Buffer.from(fs.readFileSync('.github/workflows/v4.3.delta', 'utf8'), 'base64')
           const ops = JSON.parse(require('zlib').brotliDecompressSync(z))
           fs.writeFileSync('mushaf.apk', Buffer.concat(ops.map(o => typeof o === 'string' ? Buffer.from(o, 'base64') : a.subarray(o[0], o[0] + o[1]))))
           JS
           node join.js
-          echo "a8ecb45cade6eceb62df7199749b112cbf48d21fefb0b6ffc4e3ab703a14b161  mushaf.apk" | sha256sum -c
+          echo "4575db515fa20c4fef72ea6f4c370c9fc737d5048328d96fe3bae0dab1cbab20  mushaf.apk" | sha256sum -c
           cat > notes.md <<'MD'
           حمّل ملف mushaf.apk من تحت.
 
-          - إصلاح: العلامات ماتضيعش لما آياتها تتنقل بين الصفحات عند التحديث من إصدار قديم.
+          - جديد: الصفحة التالية أو السابقة بتظهر مع إيدك أثناء السحب.
 
           ثبّت الإصدار ده فوق القديم من غير ما تمسحه، علشان علاماتك تفضل.
           MD
-          gh release create v4.2 mushaf.apk --target "$GITHUB_SHA" --title "مصحف المراجعة 4.2" --notes-file notes.md --latest
+          gh release create v4.3 mushaf.apk --target "$GITHUB_SHA" --title "مصحف المراجعة 4.3" --notes-file notes.md --latest
